@@ -1,6 +1,7 @@
 import './TemplateSelector.css'
 import templates from "./templates.json";
 import {useEffect, useState} from "react";
+import {getInitialIndex} from "./templateRouting";
 
 const slides = templates.filter(t => t.name[0] != '_')
 
@@ -8,13 +9,8 @@ export type TemplateSelectorProps = {
     onChange(content: string): void;
 }
 
-const getInitialIndex = () => {
-    const index = parseInt(location.pathname.split("/")[1]);
-    return isFinite(index) && index >= 0 && index < slides.length ? index : 0;
-}
-
 export const TemplateSelector = ({onChange}: TemplateSelectorProps) => {
-    const [selectedIndex, setSelectedIndex] = useState(getInitialIndex);
+    const [selectedIndex, setSelectedIndex] = useState(() => getInitialIndex(location.pathname, slides.length));
 
     useEffect(() => {
         onChange(slides[selectedIndex].content);

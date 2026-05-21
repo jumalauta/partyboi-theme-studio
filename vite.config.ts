@@ -1,23 +1,10 @@
 import {defineConfig, type Plugin, type ViteDevServer} from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path';
-import fs from 'fs';
-import stylelint from 'stylelint';
+import {lintThemeCss, type LintState} from './src/themeCssLint';
 
 const themeDir = path.resolve(__dirname, 'theme');
-
-export type LintMessage = {
-    file: string;
-    line: number;
-    column: number;
-    rule: string;
-    text: string;
-    severity: 'error' | 'warning';
-};
-
-export type LintState = {
-    messages: LintMessage[];
-};
+const repoRoot = __dirname;
 
 function cssLintPlugin(): Plugin {
     let state: LintState = {messages: []};
@@ -28,44 +15,12 @@ function cssLintPlugin(): Plugin {
     };
 
     const lint = async () => {
-        const files = fs.existsSync(themeDir)
-            ? fs.readdirSync(themeDir)
-                .filter((f: string) => f.endsWith('.css'))
-                .map((f: string) => path.join(themeDir, f))
-            : [];
-
-        if (files.length === 0) {
-            state = {messages: []};
-            broadcast();
-            return;
-        }
-
-        try {
-            const result = await stylelint.lint({files});
-            const messages: LintMessage[] = result.results.flatMap(r =>
-                r.warnings.map(w => ({
-                    file: path.relative(__dirname, r.source ?? ''),
-                    line: w.line,
-                    column: w.column,
-                    rule: w.rule,
-                    text: w.text.replace(new RegExp(`\\s*\\(${w.rule}\\)$`), ''),
-                    severity: w.severity as 'error' | 'warning',
-                }))
-            );
-            state = {messages};
-        } catch (err) {
-            state = {
-                messages: [{
-                    file: 'theme',
-                    line: 0,
-                    column: 0,
-                    rule: 'stylelint',
-                    text: err instanceof Error ? err.message : String(err),
-                    severity: 'error',
-                }],
-            };
-        }
+        state = await lintThemeCss(themeDir, repoRoot);
         broadcast();
+    };
+
+    const onCssChange = (file: string) => {
+        if (file.endsWith('.css') && file.startsWith(themeDir)) void lint();
     };
 
     return {
@@ -76,21 +31,9 @@ function cssLintPlugin(): Plugin {
                 client.send('css-lint:result', state);
             });
             s.watcher.add(themeDir);
-            s.watcher.on('change', file => {
-                if (file.endsWith('.css') && file.startsWith(themeDir)) {
-                    void lint();
-                }
-            });
-            s.watcher.on('add', file => {
-                if (file.endsWith('.css') && file.startsWith(themeDir)) {
-                    void lint();
-                }
-            });
-            s.watcher.on('unlink', file => {
-                if (file.endsWith('.css') && file.startsWith(themeDir)) {
-                    void lint();
-                }
-            });
+            s.watcher.on('change', onCssChange);
+            s.watcher.on('add', onCssChange);
+            s.watcher.on('unlink', onCssChange);
             void lint();
         },
     };

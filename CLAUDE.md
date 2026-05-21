@@ -10,9 +10,10 @@ A local dev tool for designing CSS themes for [Partyboi](https://www.github.com/
 
 - `npm start` — Vite dev server on http://localhost:5173 with HMR for `theme/`.
 - `npm run build` — Produces `screen.zip` at the repo root by zipping `theme/[!._]*` (excludes dotfiles and AppleDouble `._*` files). This is the deliverable uploaded to a Partyboi admin's Assets view. There is no JS bundle build — `src/` is dev-only.
+- `npm test` / `npm run test:watch` — Vitest. Covers the stylelint config, the CSS lint module, the `injectIntoBody` helper, URL routing in `templateRouting.ts`, the `screenMock` cross-fade state machine, and the `npm run build` zip output.
 - `npm run update-templates` / `npm run update-templates:local` — Refresh `src/templates.json` from `sandbox.partyboi.app` or `localhost:8123` (`/screen/examples`). Run this when slide markup in Partyboi changes; otherwise the preview drifts from production.
 
-No test suite, no lint script wired into npm (ESLint config exists but is not invoked by `npm`).
+ESLint and Stylelint are configured but not wired into npm scripts — run `npx eslint src/` / `npx stylelint "theme/**/*.css"` directly. The CSS lint plugin runs continuously inside the dev server (see [CSS linter](#css-linter)).
 
 ## Architecture
 

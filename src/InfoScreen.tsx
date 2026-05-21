@@ -1,6 +1,7 @@
 import "./InfoScreen.css"
 import {useRef, useEffect, useState, type CSSProperties, useMemo} from "react";
 import templates from "./templates.json";
+import {injectIntoBody} from "./htmlInject";
 
 export type InfoScreenProps = {
     content?: string
@@ -63,11 +64,8 @@ export const InfoScreen = (props: InfoScreenProps) => {
         return () => removeEventListener("resize", resize);
     }, [themeConfig])
 
-    const content = useMemo(() =>
-      templates[0]!.content.replace(
-        /<body([^>]*)>/i,
-        `<body$1>${themeConfig.injectBody || ''}`
-      ), 
+    const content = useMemo(
+      () => injectIntoBody(templates[0]!.content, themeConfig.injectBody),
       [themeConfig]
     )
 
