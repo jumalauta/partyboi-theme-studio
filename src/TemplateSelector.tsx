@@ -8,23 +8,22 @@ export type TemplateSelectorProps = {
     onChange(content: string): void;
 }
 
-export const TemplateSelector = (props: TemplateSelectorProps) => {
-    const [selectedIndex, setSelectedIndex] = useState(0);
+const getInitialIndex = () => {
+    const index = parseInt(location.pathname.split("/")[1]);
+    return isFinite(index) && index >= 0 && index < slides.length ? index : 0;
+}
 
-    const select = (index: number) => {
-        setSelectedIndex(index);
-        props.onChange(slides[index].content);
-    }
+export const TemplateSelector = ({onChange}: TemplateSelectorProps) => {
+    const [selectedIndex, setSelectedIndex] = useState(getInitialIndex);
+
+    useEffect(() => {
+        onChange(slides[selectedIndex].content);
+    }, [selectedIndex, onChange])
 
     const userSelect = (index: number) => {
         history.pushState(index, "", `/${index}`);
-        select(index)
+        setSelectedIndex(index);
     }
-
-    useEffect(() => {
-        const index = parseInt(location.pathname.split("/")[1]);
-        select(isFinite(index) ? index : 0);
-    }, [])
 
     return (
         <ul className="template-selector">
