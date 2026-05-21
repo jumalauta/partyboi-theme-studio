@@ -1,141 +1,157 @@
+/* ============================================================
+   Fonts
+   ============================================================ */
+
 @font-face {
     font-family: Libertinus;
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("LibertinusSerif-Regular.ttf") format("ttf");
+    src: url("LibertinusSerif-Regular.ttf") format("truetype");
 }
 
 @font-face {
     font-family: Libertinus;
     font-style: normal;
-    font-weight: 600;
+    font-weight: 700;
     font-display: swap;
-    src: url("LibertinusSerif-Regular.ttf") format("ttf");
+    src: url("LibertinusSerif-Bold.ttf") format("truetype");
 }
+
+/* ============================================================
+   Design tokens
+   ============================================================ */
 
 :root {
     --font-stack: Libertinus, serif;
     --font-size: 40px;
-    --font-weight: 400;
+    --font-weight-body: 400;
+    --font-weight-heading: 700;
 
-    --color-background: #00283B;
-    --color-text: #FFFFFF;
+    --color-background: #00283b;
+    --color-text: #fff;
 
-    --padding: 40px 120px;
+    --slide-padding: 40px 120px;
+    --transition-duration: 500ms;
 }
 
+/* ============================================================
+   Page
+   ============================================================ */
+
 body {
-    padding: 0;
     margin: 0;
+    padding: 0;
     height: 100vh;
     overflow: hidden;
 
-    background-image: url("marek-piwnicki-CH22OEJBLOM-unsplash.jpg");
-    background-repeat: no-repeat;
-    background-size: cover;
-
-    background-color: var(--color-background);
+    background:
+        url("marek-piwnicki-CH22OEJBLOM-unsplash.jpg") center / cover no-repeat,
+        var(--color-background);
     color: var(--color-text);
 
-    font-family: var(--font-stack), sans-serif;
+    font-family: var(--font-stack);
     font-size: var(--font-size);
-    font-weight: var(--font-weight);
-    text-shadow: var(--color-background) 0 1px 1px;
+    font-weight: var(--font-weight-body);
+    /* Keeps light text legible over a busy background photo. */
+    text-shadow: 0 1px 1px var(--color-background);
 }
 
-/* TRANSITIONS */
+/* ============================================================
+   Slide stage
 
-main {
-    opacity: 0%;
-    transform: scale(90%) translateY(200px);
-    transition: opacity 500ms, transform 500ms;
-}
-
-.shown {
-    transform: scale(100%) translateY(0);
-    opacity: 100%;
-}
-
-.hiding {
-    transform: scale(110%) translateY(-200px);
-}
-
-/* BASE LAYOUT */
+   Each <main> is one of two stacked slide containers (#screen1, #screen2).
+   screen.js cross-fades between them by toggling .shown / .hiding —
+   the inactive stage stays mounted off-screen so the next slide can be
+   pre-rendered before its transition starts.
+   ============================================================ */
 
 main {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-
+    inset: 0;
     display: flex;
     align-items: center;
+
+    opacity: 0%;
+    transform: scale(90%) translateY(200px);
+    transition:
+        opacity var(--transition-duration),
+        transform var(--transition-duration);
+
+    &.shown {
+        opacity: 100%;
+        transform: scale(100%) translateY(0);
+    }
+
+    &.hiding {
+        transform: scale(110%) translateY(-200px);
+    }
 }
+
+/* ============================================================
+   Typography
+   ============================================================ */
 
 h1 {
-    text-transform: uppercase;
-    font-size: 80px;
-    font-weight: 800;
     margin: 2rem 0;
+    font-size: 80px;
+    font-weight: var(--font-weight-heading);
+    text-transform: uppercase;
 }
 
+h2 {
+    margin: 1rem 0;
+    font-size: 48px;
+    font-weight: var(--font-weight-heading);
+}
+
+/* A list directly under <h1> shouldn't push its own top margin into the headline. */
 ul:first-child {
     margin-top: 0;
 }
 
+/* ============================================================
+   Slide types
+   ============================================================ */
 
-/* TEXT SLIDES */
-
-.TextSlide {
-    padding: var(--padding);
+.TextSlide,
+.QrCodeSlide,
+.ScheduleSlide {
+    padding: var(--slide-padding);
 }
-
-/* QR CODE SLIDES */
 
 .QrCodeSlide {
-    padding: var(--padding);
+    .columns {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .qrcode {
+        width: 35%;
+
+        img {
+            width: 100%;
+            height: auto;
+        }
+    }
+
+    .description {
+        width: 65%;
+    }
 }
 
-.QrCodeSlide .columns {
-    display: flex;
-    column-gap: 1rem;
-}
-
-.QrCodeSlide .qrcode {
-    width: 35%;
-}
-
-.QrCodeSlide .qrcode img {
-    width: 100%;
-    height: auto;
-}
-
-.QrCodeSlide .description {
-    width: 65%;
-}
-
-/* IMAGE SLIDES */
-
+/* The image is provided via an inline `background-image`; this rule only frames it. */
 .ImageSlide .image {
-    background-color: black;
-    background-size: contain;
-    background-position: center;
-    background-repeat: no-repeat;
     position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-}
-
-/* SCHEDULE */
-
-.ScheduleSlide {
-    padding: var(--padding);
+    inset: 0;
+    background: center / contain no-repeat black;
 }
 
 .ScheduleSlide th {
     padding-right: 2ex;
+}
+
+/* Artist/group line between the entry title and its description. */
+.compo-entry h2 {
+    opacity: 70%;
 }
