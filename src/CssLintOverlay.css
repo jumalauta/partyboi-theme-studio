@@ -1,0 +1,58 @@
+.css-lint-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: rgb(20 0 0 / 92%);
+    color: #fff;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.45;
+    padding: 32px 40px;
+    overflow: auto;
+    backdrop-filter: blur(4px);
+}
+
+.css-lint-overlay h1 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #ff6b6b;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.css-lint-overlay p {
+    margin: 0 0 24px;
+    color: #f5d0d0;
+    max-width: 60ch;
+}
+
+.css-lint-overlay ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+}
+
+.css-lint-overlay li {
+    background: rgb(0 0 0 / 35%);
+    border-left: 3px solid #ff6b6b;
+    padding: 10px 14px;
+    border-radius: 4px;
+}
+
+.css-lint-overlay .css-lint-location {
+    color: #9adcff;
+    margin-right: 8px;
+}
+
+.css-lint-overlay .css-lint-rule {
+    color: #888;
+    font-size: 12px;
+    margin-left: 8px;
+}
+
+.css-lint-overlay .css-lint-text {
+    color: #fff;
+}

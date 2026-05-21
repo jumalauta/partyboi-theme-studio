@@ -41,13 +41,13 @@ body {
     font-family: var(--font-stack), sans-serif;
     font-size: var(--font-size);
     font-weight: var(--font-weight);
-    text-shadow: var(--color-background) 0px 1px 1px;
+    text-shadow: var(--color-background) 0 1px 1px;
 }
 
 /* TRANSITIONS */
 
 main {
-    opacity: 0;
+    opacity: 0%;
     transform: scale(90%) translateY(200px);
     transition: opacity 500ms, transform 500ms;
 }

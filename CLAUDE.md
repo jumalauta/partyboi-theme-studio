@@ -35,6 +35,12 @@ Partyboi serves the info-screen runtime from `/assets/screen/*`. The studio fake
 
 Vite doesn't watch `theme/` by default. The inline `watch-extra-dirs` plugin in [vite.config.ts](vite.config.ts) adds it and triggers a `full-reload` on `.css` or `theme.json` changes. **Asset changes (fonts, images) do not auto-reload** — the user has to refresh manually. Worth mentioning if they report stale assets.
 
+### CSS linter
+
+Stylelint runs on every `.css` file in `theme/` at dev-server start and on each change. The inline `theme-css-lint` plugin in [vite.config.ts](vite.config.ts) broadcasts results over Vite's HMR WebSocket as a `css-lint:result` custom event; [src/CssLintOverlay.tsx](src/CssLintOverlay.tsx) subscribes via `import.meta.hot.on` and renders a fullscreen blocking overlay listing every error. The overlay disappears only when the lint state is empty — the author cannot dismiss it manually.
+
+Config lives in [stylelint.config.js](stylelint.config.js) and is intentionally narrow: spec validity (`property-no-unknown`, `unit-no-unknown`, `declaration-property-value-no-unknown`, `at-rule-no-unknown`, `function-no-unknown`) plus modern-syntax enforcement (no vendor prefixes, modern `rgb()`/`hsl()` notation, percentage alpha, angle hues, context-range media queries). Stylistic and naming opinions from `stylelint-config-standard` are turned off — class names come from Partyboi templates (`.TextSlide`, `.QrCodeSlide`, etc.) and the author dictates formatting. If a new "latest CSS" rule needs enforcement, add it here.
+
 ### Slide types the CSS must style
 
 `TextSlide`, `ListSlide`, `ImageSlide`, `QrCodeSlide`, `ScheduleSlide`, `CompoSlide`, `CompoEntrySlide`. Markup for each lives in `src/templates.json` — read it there to see the exact DOM the theme CSS targets.

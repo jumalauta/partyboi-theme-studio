@@ -1,6 +1,7 @@
 import './App.css'
 import {TemplateSelector} from "./TemplateSelector.tsx";
 import {InfoScreen} from "./InfoScreen.tsx";
+import {CssLintOverlay} from "./CssLintOverlay.tsx";
 import {useState} from "react"
 
 
@@ -11,6 +12,7 @@ export const App = () => {
         <div className="app">
             <TemplateSelector onChange={setScreenContent}/>
             <InfoScreen content={screenContent}/>
+            <CssLintOverlay/>
         </div>
     )
 }
