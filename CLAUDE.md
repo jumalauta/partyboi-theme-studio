@@ -1,0 +1,46 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Project purpose
+
+A local dev tool for designing CSS themes for [Partyboi](https://www.github.com/jumalauta/partyboi) info screens. The React app (`src/`) is scaffolding — the *actual artifact* the user ships is in `theme/`. Edits to `src/` should be rare; most work is debugging or extending how the studio renders `theme/` content.
+
+## Commands
+
+- `npm start` — Vite dev server on http://localhost:5173 with HMR for `theme/`.
+- `npm run build` — Produces `screen.zip` at the repo root by zipping `theme/[!._]*` (excludes dotfiles and AppleDouble `._*` files). This is the deliverable uploaded to a Partyboi admin's Assets view. There is no JS bundle build — `src/` is dev-only.
+- `npm run update-templates` / `npm run update-templates:local` — Refresh `src/templates.json` from `sandbox.partyboi.app` or `localhost:8123` (`/screen/examples`). Run this when slide markup in Partyboi changes; otherwise the preview drifts from production.
+
+No test suite, no lint script wired into npm (ESLint config exists but is not invoked by `npm`).
+
+## Architecture
+
+### How the preview emulates Partyboi
+
+Partyboi serves the info-screen runtime from `/assets/screen/*`. The studio fakes that origin with two Vite aliases in [vite.config.ts](vite.config.ts):
+
+- `/assets/screen/screen.js` → [src/screenMock.ts](src/screenMock.ts) — a minimal reimplementation of Partyboi's slide-rotation script (cross-fades between `#screen1` and `#screen2` on `postMessage`). If Partyboi's real `screen.js` behavior changes, update this mock.
+- `/assets/screen/*` (anything else) → `theme/*` — so `screen.css`, `theme.json`, fonts, and images resolve to the user's working theme.
+
+### Render pipeline
+
+1. [src/templates.json](src/templates.json) holds HTML snapshots fetched from a real Partyboi instance (one per slide type, plus internal `_`-prefixed entries that `TemplateSelector` hides).
+2. [src/InfoScreen.tsx](src/InfoScreen.tsx) fetches `/assets/screen/theme.json` (→ `theme/theme.json`), then renders the **first** template (`templates[0]`) into an `<iframe srcDoc>`. That first template is the wrapper page with `<link rel="stylesheet">` and `<script src>` pointing at `/assets/screen/...`, plus the two `#screen1`/`#screen2` divs the mock toggles.
+3. Slide changes flow as `iframe.contentWindow.postMessage(content)` → [screenMock.ts](src/screenMock.ts) writes the new HTML into the inactive screen div and swaps `.shown`/`.hiding` classes. The CSS transitions in `theme/screen.css` (`main { opacity; transform; transition }`) drive the visible animation.
+4. `theme.json.injectBody` is spliced in right after `<body>` via regex in [InfoScreen.tsx](src/InfoScreen.tsx) before the iframe receives the doc.
+5. The iframe is rendered at the configured `theme.json` `width`/`height` and then CSS-scaled to fit the container — so authors design at the projector's native resolution regardless of the preview pane size.
+
+### HMR is custom
+
+Vite doesn't watch `theme/` by default. The inline `watch-extra-dirs` plugin in [vite.config.ts](vite.config.ts) adds it and triggers a `full-reload` on `.css` or `theme.json` changes. **Asset changes (fonts, images) do not auto-reload** — the user has to refresh manually. Worth mentioning if they report stale assets.
+
+### Slide types the CSS must style
+
+`TextSlide`, `ListSlide`, `ImageSlide`, `QrCodeSlide`, `ScheduleSlide`, `CompoSlide`, `CompoEntrySlide`. Markup for each lives in `src/templates.json` — read it there to see the exact DOM the theme CSS targets.
+
+## Working in `theme/`
+
+- Asset URLs in `screen.css` are relative to `theme/`; they resolve through the `/assets/screen/*` alias at preview time and sit next to the CSS inside `screen.zip` at deploy time. Don't rewrite them to absolute paths.
+- `@font-face` `format()` must use the standard tokens (`truetype`, `opentype`, `woff`, `woff2`) — browsers silently skip sources with unknown format hints, which presents as "CSS loads but fonts don't."
+- The build glob `[!._]*` intentionally drops macOS `._*` AppleDouble files. Keep that pattern.
