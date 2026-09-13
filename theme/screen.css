@@ -3,19 +3,19 @@
    ============================================================ */
 
 @font-face {
-    font-family: Libertinus;
+    font-family: ModernDOS8x16;
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("LibertinusSerif-Regular.ttf") format("truetype");
+    src: url("ModernDOS8x16.ttf") format("truetype");
 }
 
 @font-face {
-    font-family: Libertinus;
+    font-family: ModernDOS8x8;
     font-style: normal;
-    font-weight: 700;
+    font-weight: 400;
     font-display: swap;
-    src: url("LibertinusSerif-Bold.ttf") format("truetype");
+    src: url("ModernDOS8x8.ttf") format("truetype");
 }
 
 /* ============================================================
@@ -23,15 +23,34 @@
    ============================================================ */
 
 :root {
-    --font-stack: Libertinus, serif;
+    --font-stack: ModernDOS8x16, serif;
     --font-size: 40px;
     --font-weight-body: 400;
-    --font-weight-heading: 700;
+    --font-weight-heading: 400;
+    --alt-font-stack: ModernDOS8x8, serif;
 
-    --color-background: #00283b;
-    --color-text: #fff;
+    --color-black: #000000;
+    --color-blue: #0000AA;
+    --color-green: #00AA00;
+    --color-cyan: #00AAAA;
+    --color-red: #AA0000;
+    --color-magenta: #AA00AA;
+    --color-brown: #AA5500;
+    --color-light-gray: #AAAAAA;
+    --color-dark-gray: #555555;
+    --color-light-blue: #5555FF;
+    --color-light-green: #55FF55;
+    --color-light-cyan: #55FFFF;
+    --color-light-red: #FF5555;
+    --color-light-magenta: #FF55FF;
+    --color-yellow: #FFFF55;
+    --color-white: #FFFFFF;
 
-    --slide-padding: 40px 120px;
+    --color-background: var(--color-black);
+    --color-title: var(--color-yellow);
+    --color-text: var(--color-light-gray);
+
+    --slide-padding: 1em 4ex;
     --transition-duration: 500ms;
 }
 
@@ -45,9 +64,7 @@ body {
     height: 100vh;
     overflow: hidden;
 
-    background:
-        url("marek-piwnicki-CH22OEJBLOM-unsplash.jpg") center / cover no-repeat,
-        var(--color-background);
+    background: var(--color-background);
     color: var(--color-text);
 
     font-family: var(--font-stack);
@@ -66,25 +83,54 @@ body {
    pre-rendered before its transition starts.
    ============================================================ */
 
+/* Registering the mask offsets as typed properties is what lets `transition`
+   interpolate the gradient stops below — unregistered custom properties snap
+   instead of animating. */
+@property --raster-reveal {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+}
+
+@property --raster-erase {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0;
+}
+
 main {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
 
-    opacity: 0%;
-    transform: scale(90%) translateY(200px);
+    /* Raster dissolve: the screen is sliced into --raster-band tall interlace
+       bands by a repeating gradient mask. The visible part of each band is the
+       slice between --raster-erase and --raster-reveal. An incoming slide
+       sweeps open from each band's top edge (reveal 0 → band) while the
+       outgoing slide is erased from its bands' tops at the same rate
+       (erase 0 → band), so the two slides tile the screen in complementary
+       bands mid-transition — no overlap, no gap. steps() quantizes the sweep
+       to 4px jumps for a pixely feel. */
+    --raster-band: 32px;
+    mask-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0 var(--raster-erase),
+        black var(--raster-erase) var(--raster-reveal),
+        transparent var(--raster-reveal) var(--raster-band)
+    );
     transition:
-        opacity var(--transition-duration),
-        transform var(--transition-duration);
+        --raster-reveal var(--transition-duration) steps(8),
+        --raster-erase var(--transition-duration) steps(8);
 
     &.shown {
-        opacity: 100%;
-        transform: scale(100%) translateY(0);
+        --raster-reveal: var(--raster-band);
+        z-index: 1;
     }
 
     &.hiding {
-        transform: scale(110%) translateY(-200px);
+        --raster-reveal: var(--raster-band);
+        --raster-erase: var(--raster-band);
     }
 }
 
@@ -93,21 +139,36 @@ main {
    ============================================================ */
 
 h1 {
-    margin: 2rem 0;
+    margin: 0.5em 0;
     font-size: 80px;
     font-weight: var(--font-weight-heading);
     text-transform: uppercase;
+    color: var(--color-title);
+
+    padding: 0.5em 1ex;
+    border: 14px double var(--color-cyan);
 }
 
 h2 {
     margin: 1rem 0;
     font-size: 48px;
     font-weight: var(--font-weight-heading);
+    color: var(--color-title);
 }
 
 /* A list directly under <h1> shouldn't push its own top margin into the headline. */
 ul:first-child {
     margin-top: 0;
+}
+
+strong, b {
+    font-weight: 400;
+    color: var(--color-white);
+}
+
+i, em {
+    font-style: normal;
+    color: var(--color-light-cyan);
 }
 
 /* ============================================================
@@ -124,7 +185,7 @@ ul:first-child {
 .QrCodeSlide {
     .columns {
         display: flex;
-        gap: 1rem;
+        gap: 4ex;
     }
 
     .qrcode {
@@ -137,7 +198,13 @@ ul:first-child {
     }
 
     .description {
+        padding: 0;
+        margin: 0;
         width: 65%;
+
+        p:first-child {
+            margin-top: 0;
+        }
     }
 }
 
@@ -150,39 +217,25 @@ ul:first-child {
 
 .ScheduleSlide th {
     padding-right: 2ex;
+    color: var(--color-white);
 }
 
 /* Artist/group line between the entry title and its description. */
 .compo-entry h2 {
-    opacity: 70%;
+    color: var(--color-light-cyan);
 }
 
 /* Entry flag chips ("AI", "Remote"): pills with inverted text/background
    colors, shown inline with the slide title. */
 .chip {
-    display: inline-block;
-    font-family: sans-serif;
-    font-size: 45%;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: 0.03em;
+    display: inline;
+    font-family: var(--alt-font-stack);
     text-transform: uppercase;
-    background: var(--color-text);
+    background: var(--color-magenta);
     color: var(--color-background);
     text-shadow: none;
-    border-radius: 99999px;
-    /* Fallback: the box includes the font's descender zone below the uppercase
-       text, so pad the bottom less than the top to center the text optically. */
-    padding: 0.35em 0.6em 0.25em;
-    vertical-align: 0.4em;
-}
-
-@supports (text-box: trim-both cap alphabetic) {
-    .chip {
-        /* Trim the text box to cap height so symmetric padding centers exactly. */
-        text-box: trim-both cap alphabetic;
-        padding: 0.3em 0.6em;
-    }
+    border-radius: 0;
+    padding: 0 1ex;
 }
 
 /* Countdown timer (e.g. voting deadline). screen.js ticks the digits from the
@@ -193,6 +246,8 @@ ul:first-child {
     text-align: center;
 
     .countdown-time {
+        color: var(--color-cyan);
+        font-family: var(--alt-font-stack);
         font-size: 320px;
         font-weight: var(--font-weight-heading);
         font-variant-numeric: tabular-nums;
@@ -215,6 +270,7 @@ ul:first-child {
 
     /* "Time's up!" is text, not digits — smaller so it fits the screen width. */
     .countdown.ended .countdown-time {
+        color: var(--color-white);
         font-size: 200px;
     }
 }
