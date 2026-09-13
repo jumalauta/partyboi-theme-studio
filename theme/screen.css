@@ -116,7 +116,8 @@ ul:first-child {
 
 .TextSlide,
 .QrCodeSlide,
-.ScheduleSlide {
+.ScheduleSlide,
+.TimerSlide {
     padding: var(--slide-padding);
 }
 
@@ -154,4 +155,72 @@ ul:first-child {
 /* Artist/group line between the entry title and its description. */
 .compo-entry h2 {
     opacity: 70%;
+}
+
+/* Entry flag chips ("AI", "Remote"): pills with inverted text/background
+   colors, shown inline with the slide title. */
+.chip {
+    display: inline-block;
+    font-family: sans-serif;
+    font-size: 45%;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    background: var(--color-text);
+    color: var(--color-background);
+    text-shadow: none;
+    border-radius: 99999px;
+    /* Fallback: the box includes the font's descender zone below the uppercase
+       text, so pad the bottom less than the top to center the text optically. */
+    padding: 0.35em 0.6em 0.25em;
+    vertical-align: 0.4em;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+    .chip {
+        /* Trim the text box to cap height so symmetric padding centers exactly. */
+        text-box: trim-both cap alphabetic;
+        padding: 0.3em 0.6em;
+    }
+}
+
+/* Countdown timer (e.g. voting deadline). screen.js ticks the digits from the
+   data attributes on .countdown and toggles .paused / .flash / .ended;
+   the studio preview shows a static snapshot. */
+.TimerSlide {
+    width: 100%;
+    text-align: center;
+
+    .countdown-time {
+        font-size: 320px;
+        font-weight: var(--font-weight-heading);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .countdown.paused .countdown-time {
+        opacity: 50%;
+    }
+
+    .countdown-paused-label {
+        font-size: 60px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+    }
+
+    .countdown.flash .countdown-time {
+        animation: countdown-flash 1s step-start infinite;
+    }
+
+    /* "Time's up!" is text, not digits — smaller so it fits the screen width. */
+    .countdown.ended .countdown-time {
+        font-size: 200px;
+    }
+}
+
+@keyframes countdown-flash {
+    50% {
+        opacity: 15%;
+    }
 }

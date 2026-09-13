@@ -69,8 +69,11 @@ export const InfoScreen = (props: InfoScreenProps) => {
   }, [themeConfig]);
 
   const content = useMemo(() => {
+    // Partyboi appends a cache-busting query (?v=...) to the script src.
+    // Strip it: with the query Vite serves screenMock.ts as raw TypeScript
+    // instead of transforming it, and the exact-match alias needs a bare path.
     const wrapper = templates[0]!.content.replace(
-      '<script src="/assets/screen/screen.js"></script>',
+      /<script src="\/assets\/screen\/screen\.js[^"]*"><\/script>/,
       '<script type="module" src="/assets/screen/screen.js"></script>',
     );
     return injectIntoBody(wrapper, themeConfig.injectBody);
