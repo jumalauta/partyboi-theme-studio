@@ -7,7 +7,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("ModernDOS8x16.ttf") format("truetype");
+    src: url("/assets/screen/ModernDOS8x16.ttf") format("truetype");
 }
 
 @font-face {
@@ -15,7 +15,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url("ModernDOS8x8.ttf") format("truetype");
+    src: url("/assets/screen/ModernDOS8x8.ttf") format("truetype");
 }
 
 /* ============================================================
@@ -24,7 +24,7 @@
 
 :root {
     --font-stack: ModernDOS8x16, serif;
-    --font-size: 40px;
+    --font-size: 36px;
     --font-weight-body: 400;
     --font-weight-heading: 400;
     --alt-font-stack: ModernDOS8x8, serif;
@@ -70,8 +70,20 @@ body {
     font-family: var(--font-stack);
     font-size: var(--font-size);
     font-weight: var(--font-weight-body);
-    /* Keeps light text legible over a busy background photo. */
-    text-shadow: 0 1px 1px var(--color-background);
+    text-shadow: 0 0.1em 0 var(--color-black), 0 0.2em 0 var(--color-black);
+}
+
+/* Plasma background (canvas injected via theme.json injectBody, animated by
+   plasma.js). The canvas renders at low resolution; stretching it full-screen
+   with pixelated upscaling keeps the chunky retro look. z-index -1 drops it
+   behind the slide stages but still above the body background. */
+#plasma {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    image-rendering: pixelated;
 }
 
 /* ============================================================
@@ -140,17 +152,21 @@ main {
 
 h1 {
     margin: 0.5em 0;
+    font-family: var(--alt-font-stack);
     font-size: 80px;
     font-weight: var(--font-weight-heading);
     text-transform: uppercase;
     color: var(--color-title);
 
-    padding: 0.5em 1ex;
+    padding: 0.25em 1ex;
     border: 14px double var(--color-cyan);
+    box-shadow: 0 0.1em 0 #003333;
+    background: rgb(0 42 42 / 50%);
 }
 
 h2 {
     margin: 1rem 0;
+    font-family: var(--alt-font-stack);
     font-size: 48px;
     font-weight: var(--font-weight-heading);
     color: var(--color-title);
@@ -235,7 +251,10 @@ i, em {
     color: var(--color-background);
     text-shadow: none;
     border-radius: 0;
-    padding: 0 1ex;
+    padding: 0.05em 1ex 0;
+    /* Same hard straight-down shadow as the rest of the type; the pill has a
+       solid background, so it hugs the whole outline. */
+    box-shadow: 0 0.1em 0 #330033;
 }
 
 /* Countdown timer (e.g. voting deadline). screen.js ticks the digits from the

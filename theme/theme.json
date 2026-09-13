@@ -1,6 +1,6 @@
 {
-  "name": "My Custom Theme",
+  "name": "DOS Party 2026",
   "width": 1920,
   "height": 1080,
-  "injectBody": "<!-- This string will be inserted at the beginning of the HTML body -->"
+  "injectBody": "<canvas id=\"plasma\"></canvas><script src=\"/assets/screen/plasma.js\"></script>"
 }
