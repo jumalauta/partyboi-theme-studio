@@ -2,5 +2,5 @@
   "name": "DOS Party 2026",
   "width": 1920,
   "height": 1080,
-  "injectBody": "<canvas id=\"plasma\"></canvas><script src=\"/assets/screen/plasma.js\"></script>"
+  "injectBody": "<canvas id=\"plasma\"></canvas><script src=\"/assets/screen/plasma.js\"></script><script src=\"/assets/screen/heading.js\"></script>"
 }

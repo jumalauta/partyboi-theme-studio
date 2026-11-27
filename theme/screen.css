@@ -48,9 +48,16 @@
 
     --color-background: var(--color-black);
     --color-title: var(--color-yellow);
-    --color-text: var(--color-light-gray);
+    --color-text: var(--color-white);
+    --color-box-fill: #001a1a;
 
     --slide-padding: 1em 4ex;
+    /* Left inset that keeps slide content clear of the ASCII art in the
+       backdrop image. The art's tall column hugs the left edge and reaches
+       x ≈ 173px (in the 1920px wide image); 13ch is 234px at the body font.
+       Below y ≈ 920px the art widens to x ≈ 295px and then runs along the
+       bottom edge, so only slides that fill the screen height reach it. */
+    --art-clearance: 13ch;
     --transition-duration: 500ms;
 }
 
@@ -64,7 +71,9 @@ body {
     height: 100vh;
     overflow: hidden;
 
-    background: var(--color-background);
+    /* Static backdrop: vignette, noise and the ASCII art in the bottom-left
+       corner. The plasma canvas is blended on top of it (see #plasma). */
+    background: var(--color-background) url("DOS_iNSiDE-slide-bg2.png") center / cover no-repeat;
     color: var(--color-text);
 
     font-family: var(--font-stack);
@@ -76,7 +85,9 @@ body {
 /* Plasma background (canvas injected via theme.json injectBody, animated by
    plasma.js). The canvas renders at low resolution; stretching it full-screen
    with pixelated upscaling keeps the chunky retro look. z-index -1 drops it
-   behind the slide stages but still above the body background. */
+   behind the slide stages but still above the body background. Screen
+   blending makes the plasma only ever add light, so the background image's
+   vignette, noise and ASCII art stay intact underneath it. */
 #plasma {
     position: fixed;
     inset: 0;
@@ -84,6 +95,7 @@ body {
     height: 100%;
     z-index: -1;
     image-rendering: pixelated;
+    mix-blend-mode: screen;
 }
 
 /* ============================================================
@@ -156,12 +168,47 @@ h1 {
     font-size: 80px;
     font-weight: var(--font-weight-heading);
     text-transform: uppercase;
-    color: var(--color-title);
+    line-height: 1.2;
 
     padding: 0.25em 1ex;
     border: 14px double var(--color-cyan);
-    box-shadow: 0 0.1em 0 #003333;
-    background: rgb(0 42 42 / 50%);
+
+    /* Solid box fill. It is opaque and reaches under the border, so neither
+       the box interior nor the gap of the double border lets the plasma and
+       noise backdrop through. */
+    background: var(--color-box-fill);
+
+    /* Plain fallback colour; the gradient fill comes from .heading-text. */
+    color: var(--color-light-cyan);
+
+    /* A text-shadow would be painted over the transparent glyphs of
+       .heading-text and hide the gradient, so the hard drop shadow for both
+       the text and the frame comes from a filter instead. */
+    text-shadow: none;
+    filter: drop-shadow(0 0.1em 0 #003333);
+}
+
+/* Gradient-filled heading text. heading.js wraps the contents of each <h1> in
+   this span, because the text-clipped gradient must be the only background on
+   its element: layered over the box fill on the <h1> itself, Firefox paints
+   it across the whole box instead of only inside the glyphs.
+
+   The gradient is one line tall (1lh) and repeats down the block, so every
+   line of a wrapped heading gets the full white → cyan → gray sweep instead
+   of the lower lines landing in the dark end of one tall gradient. The stops
+   are squeezed into the band the glyphs actually occupy — roughly 26%–65% of
+   the line box at this font and line-height. */
+.heading-text {
+    display: block;
+    color: transparent;
+    background-image: linear-gradient(
+        var(--color-white) 29%,
+        var(--color-light-cyan) 40%,
+        var(--color-cyan) 52%,
+        var(--color-dark-gray) 67%
+    );
+    background-size: 100% 1lh;
+    background-clip: text;
 }
 
 h2 {
@@ -179,7 +226,7 @@ ul:first-child {
 
 strong, b {
     font-weight: 400;
-    color: var(--color-white);
+    color: var(--color-yellow);
 }
 
 i, em {
@@ -196,6 +243,15 @@ i, em {
 .ScheduleSlide,
 .TimerSlide {
     padding: var(--slide-padding);
+}
+
+/* Left-aligned slides start to the right of the backdrop's ASCII art. The
+   timer is left out: its content is centered, well away from the art, and an
+   uneven inset would push the digits off-center. */
+.TextSlide,
+.QrCodeSlide,
+.ScheduleSlide {
+    padding-left: var(--art-clearance);
 }
 
 .QrCodeSlide {

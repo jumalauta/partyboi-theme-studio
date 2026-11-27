@@ -1,7 +1,11 @@
 // Classic sine-sum plasma background. Drawn at 1/8 resolution and upscaled
 // by CSS with image-rendering: pixelated (see #plasma in screen.css), which
-// keeps the chunky retro look and the per-pixel loop cheap. The palette is
-// deliberately very dark so slide text stays readable on top.
+// keeps the chunky retro look and the per-pixel loop cheap. The canvas is
+// screen-blended over the background image, so the palette stays dark enough
+// for slide text to remain readable on top.
+
+// Scales the whole palette; 1 peaks at about 19/255 in the blue channel.
+const BRIGHTNESS = 2.2;
 
 const canvas = document.querySelector("#plasma");
 
@@ -20,7 +24,7 @@ if (canvas) {
     const a = (i / 256) * Math.PI * 2;
     const c1 = 10 + 9 * Math.sin(a * 8);
     const c2 = Math.sin(a / 2);
-    const c = Math.round(c1 * c2);
+    const c = Math.round(c1 * c2 * BRIGHTNESS);
     const r = c * 0.5;
     const g = c * 0.75;
     const b = c;
