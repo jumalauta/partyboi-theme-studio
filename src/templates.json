@@ -28,6 +28,14 @@
     "content": "<article class=\"QrCodeSlide\">\n  <h1>Lorem ipsum dolor sit amet</h1>\n  <div class=\"columns\">\n    <div class=\"qrcode\"><img src=\"/qrcode/YQ==\"></div>\n    <div class=\"description\">\n      <div data-user-text=\"\"><p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.</p>\n<p>Ad litora torquent per conubia nostra inceptos himenaeos.</p></div>\n    </div>\n  </div>\n</article>\n"
   },
   {
+    "name": "Wi-Fi",
+    "content": "<article class=\"WifiSlide\">\n  <h1>Party Wi-Fi</h1>\n  <div class=\"columns\">\n    <div class=\"qrcode\"><img src=\"/qrcode/V0lGSTpUOldQQTtTOlBhcnR5V2lmaTtQOmh1bnRlcjIyOzs=\"></div>\n    <div class=\"description\">\n      <dl>\n        <dt>Network</dt>\n        <dd data-user-text=\"\">PartyWifi</dd>\n        <dt>Password</dt>\n        <dd data-user-text=\"\">hunter22</dd>\n      </dl>\n      <div data-user-text=\"\"><p>Scan the code to join.</p></div>\n    </div>\n  </div>\n</article>\n"
+  },
+  {
+    "name": "Wi-Fi & text",
+    "content": "<article class=\"WifiSlide\">\n  <h1>Lorem ipsum dolor sit amet</h1>\n  <div class=\"columns\">\n    <div class=\"qrcode\"><img src=\"/qrcode/V0lGSTpUOldQQTtTOkxvcmVtIElwc3VtIERvbG9yIFNpdCBBbWV0IDIwMDA7UDpjb25zZWN0ZXR1ci1hZGlwaXNjaW5nLWVsaXQtcXVpc3F1ZS1mYXVjaWJ1czs7\"></div>\n    <div class=\"description\">\n      <dl>\n        <dt>Network</dt>\n        <dd data-user-text=\"\">Lorem Ipsum Dolor Sit Amet 2000</dd>\n        <dt>Password</dt>\n        <dd data-user-text=\"\">consectetur-adipiscing-elit-quisque-faucibus</dd>\n      </dl>\n      <div data-user-text=\"\"><p>Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis.</p>\n<p>Ad litora torquent per conubia nostra inceptos himenaeos.</p></div>\n    </div>\n  </div>\n</article>\n"
+  },
+  {
     "name": "Schedule",
     "content": "<article class=\"ScheduleSlide\">\n  <h1>Thursday 1/2</h1>\n  <table>\n    <tr>\n      <th>10:00</th>\n      <td>Wake-Up Chill: Ambient DJ Set + Coffee</td>\n    </tr>\n    <tr>\n      <th>10:30</th>\n      <td>Breakfast + Badge Hacking Session</td>\n    </tr>\n    <tr>\n      <th>11:00</th>\n      <td>Shader Showdown Qualifiers</td>\n    </tr>\n    <tr>\n      <th>11:30</th>\n      <td>Talk: &quot;Retro Hardware Demo Tricks (C64/Amiga)&quot;</td>\n    </tr>\n    <tr>\n      <th>12:00</th>\n      <td>Fast Compo Theme Release (1h graphics + music)</td>\n    </tr>\n    <tr>\n      <th>12:30</th>\n      <td>Lunch Break + Pixel Picnic</td>\n    </tr>\n    <tr>\n      <th>13:00</th>\n      <td>Pixel Art Workshop (with guest artist)</td>\n    </tr>\n    <tr>\n      <th>13:30</th>\n      <td>Music Compo: Tracked, Chiptune, and Streaming</td>\n    </tr>\n    <tr>\n      <th>14:00</th>\n      <td>1-Hour Fast Compo Deadline &amp; Showing</td>\n    </tr>\n    <tr>\n      <th>14:30</th>\n      <td>Demo Screening: &quot;Best of the 2010s&quot;</td>\n    </tr>\n    <tr>\n      <th>15:00</th>\n      <td>Shader Showdown Finals</td>\n    </tr>\n    <tr>\n      <th>15:30</th>\n      <td>Dinner Time + BBQ Jam</td>\n    </tr>\n  </table>\n</article>\n"
   },
@@ -53,10 +61,10 @@
   },
   {
     "name": "Timer",
-    "content": "<article class=\"TimerSlide\">\n  <div class=\"countdown\" data-server-now=\"1798032134294\" data-ends-at=\"1798032434287\" data-flash-threshold=\"60\"><span class=\"countdown-time\">5:00</span></div>\n  <div data-user-text=\"\"><p>Voting for <strong>Combined Demo</strong> closes soon!</p></div>\n</article>\n"
+    "content": "<article class=\"TimerSlide\">\n  <div class=\"countdown\" data-server-now=\"1798037734501\" data-ends-at=\"1798038034463\" data-flash-threshold=\"60\"><span class=\"countdown-time\">5:00</span></div>\n  <div data-user-text=\"\"><p>Voting for <strong>Combined Demo</strong> closes soon!</p></div>\n</article>\n"
   },
   {
     "name": "Timer at zero",
-    "content": "<article class=\"TimerSlide\">\n  <div class=\"countdown\" data-server-now=\"1798032134295\" data-ends-at=\"1798032134287\" data-flash-threshold=\"60\" data-finished=\"true\"><span class=\"countdown-time\">Time's up!</span></div>\n  <div data-user-text=\"\"><p>Voting for <strong>Combined Demo</strong> has closed.</p></div>\n</article>\n"
+    "content": "<article class=\"TimerSlide\">\n  <div class=\"countdown\" data-server-now=\"1798037734502\" data-ends-at=\"1798037734463\" data-flash-threshold=\"60\" data-finished=\"true\"><span class=\"countdown-time\">Time's up!</span></div>\n  <div data-user-text=\"\"><p>Voting for <strong>Combined Demo</strong> has closed.</p></div>\n</article>\n"
   }
 ]

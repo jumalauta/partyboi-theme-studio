@@ -265,7 +265,8 @@ strong {
     }
 }
 
-.QrCodeSlide {
+.QrCodeSlide,
+.WifiSlide {
     .columns {
         display: flex;
         gap: 80px;
@@ -288,6 +289,27 @@ strong {
 
     .description {
         flex: 1;
+    }
+}
+
+/* The network's name and password beside the code, for those who can't scan it. */
+.WifiSlide {
+    dl {
+        margin: 0 0 40px;
+    }
+
+    dt {
+        font-size: 32px;
+        line-height: 1.2;
+        opacity: 70%;
+    }
+
+    dd {
+        margin: 0 0 20px;
+        font-size: 56px;
+        font-weight: 700;
+        line-height: 1.15;
+        overflow-wrap: anywhere;
     }
 }
 

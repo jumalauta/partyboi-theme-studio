@@ -43,6 +43,7 @@ The info screen rotates through different slide types. Your CSS should style the
 - **ListSlide** — heading + bulleted lists
 - **ImageSlide** — full-screen background image
 - **QrCodeSlide** — QR code + description in columns
+- **WifiSlide** — QR code that joins a Wi-Fi network + the network's name, password and a description in columns
 - **ScheduleSlide** — event schedule table
 - **CompoSlide** — competition entry/status display
 - **CompoEntrySlide** — detailed competition entry with author info

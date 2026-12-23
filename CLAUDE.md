@@ -44,7 +44,7 @@ Config lives in [stylelint.config.js](stylelint.config.js) and is intentionally 
 
 ### Slide types the CSS must style
 
-`TextSlide`, `ListSlide`, `ImageSlide`, `QrCodeSlide`, `ScheduleSlide`, `CompoSlide`, `CompoEntrySlide`. Markup for each lives in `src/templates.json` — read it there to see the exact DOM the theme CSS targets.
+`TextSlide`, `ListSlide`, `ImageSlide`, `QrCodeSlide`, `WifiSlide`, `ScheduleSlide`, `CompoSlide`, `CompoEntrySlide`. Markup for each lives in `src/templates.json` — read it there to see the exact DOM the theme CSS targets.
 
 ## Working in `theme/`
 
