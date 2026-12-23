@@ -1,6 +1,6 @@
 {
-  "name": "My Custom Theme",
+  "name": "Winterfärjan 2027",
   "width": 1920,
   "height": 1080,
-  "injectBody": "<!-- This string will be inserted at the beginning of the HTML body -->"
+  "injectBody": "<script src=\"/assets/screen/glitch.js\"></script>"
 }

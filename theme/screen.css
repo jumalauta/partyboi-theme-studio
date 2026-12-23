@@ -1,21 +1,33 @@
+/* Winterfärjan 2027
+
+   Slides are still and high-contrast; all the noise lives in the transition
+   between them (glitch.js). Info slides are ink on paper. Compo slides and
+   timers are inverted, so the screen does not dazzle the hall right before
+   an entry is shown. */
+
 /* ============================================================
    Fonts
    ============================================================ */
 
 @font-face {
-    font-family: Libertinus;
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("LibertinusSerif-Regular.ttf") format("truetype");
+    font-family: "Farjan Garamond";
+    font-weight: 300;
+    font-display: block;
+    src: url("AppleGaramond-Light.ttf") format("truetype");
 }
 
 @font-face {
-    font-family: Libertinus;
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url("LibertinusSerif-Bold.ttf") format("truetype");
+    font-family: "Farjan Garamond";
+    font-weight: 400;
+    font-display: block;
+    src: url("AppleGaramond.ttf") format("truetype");
+}
+
+@font-face {
+    font-family: "Familjen Grotesk";
+    font-weight: 400 700;
+    font-display: block;
+    src: url("FamiljenGrotesk.ttf") format("truetype");
 }
 
 /* ============================================================
@@ -23,16 +35,14 @@
    ============================================================ */
 
 :root {
-    --font-stack: Libertinus, serif;
-    --font-size: 40px;
-    --font-weight-body: 400;
-    --font-weight-heading: 700;
+    --font-heading: "Farjan Garamond", "EB Garamond", Garamond, serif;
+    --font-body: "Familjen Grotesk", sans-serif;
 
-    --color-background: #00283b;
-    --color-text: #fff;
+    --color-paper: #f1f1f3;
+    --color-ink: #000;
+    --color-snow: #fff;
 
-    --slide-padding: 40px 120px;
-    --transition-duration: 500ms;
+    --slide-padding: 70px 150px;
 }
 
 /* ============================================================
@@ -41,50 +51,134 @@
 
 body {
     margin: 0;
-    padding: 0;
     height: 100vh;
     overflow: hidden;
-
-    background:
-        url("marek-piwnicki-CH22OEJBLOM-unsplash.jpg") center / cover no-repeat,
-        var(--color-background);
-    color: var(--color-text);
-
-    font-family: var(--font-stack);
-    font-size: var(--font-size);
-    font-weight: var(--font-weight-body);
-    /* Keeps light text legible over a busy background photo. */
-    text-shadow: 0 1px 1px var(--color-background);
+    background: #000;
+    font-family: var(--font-body);
+    font-size: 44px;
+    line-height: 1.35;
 }
 
 /* ============================================================
    Slide stage
 
-   Each <main> is one of two stacked slide containers (#screen1, #screen2).
-   screen.js cross-fades between them by toggling .shown / .hiding —
-   the inactive stage stays mounted off-screen so the next slide can be
-   pre-rendered before its transition starts.
+   #screen1 and #screen2 are stacked. screen.js moves .shown to the incoming
+   one and marks the outgoing one .hiding for a second. The incoming slide
+   lies on top, and glitch.js uncovers it tile by tile. Each stage is opaque
+   and carries its own paper, so the background tears along with the text.
    ============================================================ */
 
 main {
+    --bg: var(--color-paper);
+    --fg: var(--color-ink);
+    --vignette: 88%;
+    --ghost: 12%;
+
     position: absolute;
     inset: 0;
+    z-index: 0;
     display: flex;
     align-items: center;
-
-    opacity: 0%;
-    transform: scale(90%) translateY(200px);
-    transition:
-        opacity var(--transition-duration),
-        transform var(--transition-duration);
-
-    &.shown {
-        opacity: 100%;
-        transform: scale(100%) translateY(0);
-    }
+    overflow: hidden;
+    visibility: hidden;
+    color: var(--fg);
+    background:
+        radial-gradient(farthest-corner, transparent 68%, rgb(0 0 0 / var(--vignette)) 104%),
+        var(--bg);
 
     &.hiding {
-        transform: scale(110%) translateY(-200px);
+        z-index: 1;
+        visibility: visible;
+    }
+
+    &.shown {
+        z-index: 2;
+        visibility: visible;
+        /* Only used when glitch.js is not running. */
+        animation: fallback-reveal 500ms steps(6);
+    }
+
+    /* Static: gathers at the edges and leaves the reading area clean. */
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--fg);
+        opacity: 50%;
+        mask:
+            url("noise.png"),
+            radial-gradient(farthest-corner, rgb(0 0 0 / 7%) 45%, #000 100%);
+        mask-composite: intersect;
+    }
+
+    /* Keeps the static alive: the grain jumps to a new spot about eight times
+       a second. Only the grain moves, so overall brightness stays steady. */
+    &.shown:not(:has(.ImageSlide))::before {
+        animation: living-static 1.25s step-end infinite;
+    }
+
+    /* A cropped, grainy scrap of the party's name, as left behind by the
+       transition. Faint enough to sit under a full page of text. */
+    &::after {
+        content: "Winterfärjan";
+        position: absolute;
+        right: -330px;
+        bottom: 60px;
+        z-index: -1;
+        font: 300 780px / 1 var(--font-heading);
+        letter-spacing: -0.05em;
+        white-space: nowrap;
+        opacity: var(--ghost);
+        transform: rotate(-58deg);
+        transform-origin: 85% 60%;
+        mask: url("noise.png");
+    }
+}
+
+main:has(.compo-entry, .compo-info, .TimerSlide) {
+    --bg: #000;
+    --fg: var(--color-snow);
+    --ghost: 20%;
+}
+
+.glitch-ready main.shown {
+    animation: none;
+}
+
+#glitch {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* Offsets for the noise layer only; the second value holds the vignette still.
+   Even numbers keep the 2px grain on the pixel grid. */
+@keyframes living-static {
+    0% { mask-position: 0 0, 0 0; }
+    10% { mask-position: 186px 342px, 0 0; }
+    20% { mask-position: 418px 94px, 0 0; }
+    30% { mask-position: 62px 230px, 0 0; }
+    40% { mask-position: 304px 476px, 0 0; }
+    50% { mask-position: 478px 278px, 0 0; }
+    60% { mask-position: 130px 30px, 0 0; }
+    70% { mask-position: 366px 390px, 0 0; }
+    80% { mask-position: 238px 162px, 0 0; }
+    90% { mask-position: 24px 438px, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    main.shown::before {
+        animation: none !important;
+    }
+}
+
+@keyframes fallback-reveal {
+    from {
+        opacity: 0%;
     }
 }
 
@@ -92,52 +186,108 @@ main {
    Typography
    ============================================================ */
 
+article {
+    box-sizing: border-box;
+    width: 100%;
+    padding: var(--slide-padding);
+}
+
+h1,
+h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    text-wrap: balance;
+}
+
 h1 {
-    margin: 2rem 0;
-    font-size: 80px;
-    font-weight: var(--font-weight-heading);
-    text-transform: uppercase;
+    margin-bottom: 44px;
+    /* Optical alignment with the body text below. */
+    margin-left: -0.03em;
+    font-size: 156px;
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
 }
 
 h2 {
-    margin: 1rem 0;
-    font-size: 48px;
-    font-weight: var(--font-weight-heading);
+    margin-bottom: 40px;
+    font-size: 76px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.025em;
 }
 
-/* A list directly under <h1> shouldn't push its own top margin into the headline. */
-ul:first-child {
-    margin-top: 0;
+p,
+ul,
+ol {
+    margin: 0 0 0.7em;
+}
+
+[data-user-text] {
+    max-width: 1560px;
+    text-wrap: pretty;
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+ul {
+    padding-left: 1.1em;
+}
+
+/* The x's from the invitation. */
+ul > li::marker {
+    content: "x  ";
+    font-family: var(--font-heading);
+}
+
+strong {
+    font-weight: 700;
 }
 
 /* ============================================================
    Slide types
    ============================================================ */
 
-.TextSlide,
-.QrCodeSlide,
-.ScheduleSlide,
-.TimerSlide {
-    padding: var(--slide-padding);
+.TextSlide {
+    /* A lone paragraph has room to be read from the back row. */
+    [data-user-text] > p:only-child {
+        font-size: 56px;
+        line-height: 1.3;
+    }
+
+    /* Nothing but a heading ("... compo starts soon"). */
+    &:has([data-user-text]:empty) h1 {
+        margin-bottom: 0;
+        font-size: 250px;
+        line-height: 0.88;
+    }
 }
 
 .QrCodeSlide {
     .columns {
         display: flex;
-        gap: 1rem;
+        gap: 80px;
+        align-items: flex-start;
     }
 
     .qrcode {
-        width: 35%;
+        flex: 0 0 560px;
 
         img {
+            display: block;
+            box-sizing: border-box;
             width: 100%;
             height: auto;
+            /* Quiet zone, so phones can lock on to the code. */
+            padding: 32px;
+            background: #fff;
         }
     }
 
     .description {
-        width: 65%;
+        flex: 1;
     }
 }
 
@@ -148,55 +298,75 @@ ul:first-child {
     background: center / contain no-repeat black;
 }
 
-.ScheduleSlide th {
-    padding-right: 2ex;
-}
+.ScheduleSlide {
+    padding-block: 40px;
 
-/* Artist/group line between the entry title and its description. */
-.compo-entry h2 {
-    opacity: 70%;
-}
+    h1 {
+        margin-bottom: 20px;
+        font-size: 132px;
+    }
 
-/* Entry flag chips ("AI", "Remote"): pills with inverted text/background
-   colors, shown inline with the slide title. */
-.chip {
-    display: inline-block;
-    font-family: sans-serif;
-    font-size: 45%;
-    font-weight: 800;
-    line-height: 1;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    background: var(--color-text);
-    color: var(--color-background);
-    text-shadow: none;
-    border-radius: 99999px;
-    /* Fallback: the box includes the font's descender zone below the uppercase
-       text, so pad the bottom less than the top to center the text optically. */
-    padding: 0.35em 0.6em 0.25em;
-    vertical-align: 0.4em;
-}
+    table {
+        border-collapse: collapse;
+        /* Partyboi's page has no doctype, and in quirks mode tables do not
+           inherit these from the page. */
+        color: inherit;
+        font-size: inherit;
+    }
 
-@supports (text-box: trim-both cap alphabetic) {
-    .chip {
-        /* Trim the text box to cap height so symmetric padding centers exactly. */
-        text-box: trim-both cap alphabetic;
-        padding: 0.3em 0.6em;
+    th,
+    td {
+        padding: 0;
+        line-height: 64px;
+        text-align: left;
+        vertical-align: baseline;
+    }
+
+    th {
+        padding-right: 56px;
+        font-family: var(--font-heading);
+        font-size: 58px;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
     }
 }
 
-/* Countdown timer (e.g. voting deadline). screen.js ticks the digits from the
-   data attributes on .countdown and toggles .paused / .flash / .ended;
+/* Entry flags ("AI", "Remote"), inline with the entry title. */
+.chip {
+    display: inline-block;
+    padding: 0.28em 0.45em 0.32em;
+    font-family: var(--font-body);
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
+    vertical-align: 0.5em;
+    color: var(--bg);
+    background: var(--fg);
+}
+
+/* Countdown. screen.js ticks the digits and toggles .paused / .flash / .ended;
    the studio preview shows a static snapshot. */
 .TimerSlide {
-    width: 100%;
     text-align: center;
 
+    [data-user-text] {
+        max-width: none;
+        font-size: 56px;
+    }
+
+    .countdown {
+        margin-bottom: 40px;
+    }
+
     .countdown-time {
-        font-size: 320px;
-        font-weight: var(--font-weight-heading);
+        font-family: var(--font-heading);
+        font-size: 560px;
+        font-weight: 300;
         font-variant-numeric: tabular-nums;
-        line-height: 1;
+        line-height: 0.9;
+        letter-spacing: -0.04em;
     }
 
     .countdown.paused .countdown-time {
@@ -205,22 +375,21 @@ ul:first-child {
 
     .countdown-paused-label {
         font-size: 60px;
-        letter-spacing: 0.2em;
-        text-transform: uppercase;
     }
 
     .countdown.flash .countdown-time {
         animation: countdown-flash 1s step-start infinite;
     }
 
-    /* "Time's up!" is text, not digits — smaller so it fits the screen width. */
-    .countdown.ended .countdown-time {
-        font-size: 200px;
+    /* "Time's up!" is text, not digits. */
+    .countdown.ended .countdown-time,
+    .countdown[data-finished] .countdown-time {
+        font-size: 360px;
     }
 }
 
 @keyframes countdown-flash {
     50% {
-        opacity: 15%;
+        opacity: 25%;
     }
 }
